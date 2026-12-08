@@ -44,3 +44,66 @@ const message = {
   },
 };
 ```
+
+<!-- docs:arquitectura -->
+
+---
+
+# Arquitectura del proyecto
+
+## Stack
+
+- Bun
+- TypeScript
+- Prisma 7.7.0
+- PostgreSQL (pg) 8.20.0
+- Zod 4.2.1
+
+## Arquitectura
+
+- Autenticación con JWT (`jose`) antes de aceptar la conexión.
+- Mensajes validados con Zod, persistidos con Prisma y difundidos.
+
+### Estructura
+
+| Ruta | Contenido |
+|---|---|
+| `src/server.ts` | HTTP + WebSocket |
+| `src/handlers/` | Mensajes directos, grupales, usuarios conectados, errores |
+| `src/handlers-rest/` | Endpoints HTTP |
+| `src/services/ · src/store/` | Lógica y usuarios conectados |
+| `src/prisma/db.ts` | Cliente Prisma |
+| `prisma/` | Esquema y migraciones (User, Group, GroupMessage, DirectMessage) |
+| `seed/` | Datos de prueba |
+
+## Puesta en marcha
+
+```bash
+bun install
+cp .env.template .env   # completar valores
+bunx prisma migrate dev
+bunx prisma generate
+bun run seed
+bun run dev
+```
+
+### Variables de entorno
+
+Definidas a partir de `.env.template`:
+
+- `PORT`
+- `DEFAULT_CHANNEL`
+- `DATABASE_URL`
+- `JWT_SECRET`
+
+## Scripts
+
+| Comando | Ejecuta |
+|---|---|
+| `bun run start` | `bun src/index.ts` |
+| `bun run dev` | `bun --hot src/index.ts` |
+| `bun run seed` | `bun seed/index.ts` |
+
+## Notas
+
+- No hay docker-compose: `DATABASE_URL` debe apuntar a un PostgreSQL existente.
